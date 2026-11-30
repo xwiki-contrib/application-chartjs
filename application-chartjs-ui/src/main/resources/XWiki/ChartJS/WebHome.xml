@@ -308,7 +308,7 @@ $body
   paths: {
     chart: "$services.webjars.url('org.webjars:chartjs', 'Chart.bundle.min.js')",
     datalabels: "$services.webjars.url('org.webjars.npm:chartjs-plugin-datalabels', 'dist/chartjs-plugin-datalabels.min.js')",
-    palette: "$services.webjars.url('org.xwiki.contrib:application-chartjs-webjar', 'palette.min.js')"
+    palette: "$services.webjars.url('org.webjars.npm:google-palette', 'palette.js')"
   },
   map: {
     datalabels: {
