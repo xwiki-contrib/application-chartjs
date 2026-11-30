@@ -7,7 +7,7 @@ Adds support for creating charts using [Chart.js](http://www.chartjs.org/).
 * [Issue Tracker](http://jira.xwiki.org/browse/CHARTJS)
 * Communication: [Mailing List](http://dev.xwiki.org/xwiki/bin/view/Community/MailingLists>), [IRC]( http://dev.xwiki.org/xwiki/bin/view/Community/IRC)
 * [Development Practices](http://dev.xwiki.org)
-* Minimal XWiki version supported: XWiki 8.4
+* Minimal XWiki version supported: XWiki 16.10
 * License: LGPL 2.1+
 * [Translations](http://l10n.xwiki.org/xwiki/bin/view/Contrib/Chart.jsIntegration)
 * Sonar Dashboard: N/A
