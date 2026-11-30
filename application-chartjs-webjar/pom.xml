@@ -29,6 +29,10 @@
   <name>Chart.js Integration - WebJar</name>
   <packaging>jar</packaging>
   <description>Client side resources required by the chart.js integration in XWiki.</description>
+  <properties>
+    <!-- Follow the specifications regarding the WebJar content path. -->
+    <webjar.contentDirectory>${project.build.outputDirectory}/META-INF/resources/webjars/${project.artifactId}/${project.version}</webjar.contentDirectory>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.webjars</groupId>
@@ -88,6 +92,11 @@
             currently more widely used in the JavaScript world. -->
           <suffix>.min</suffix>
           <nosuffix>false</nosuffix>
+          <!-- The parent only minifies CSS files by default, we need the JavaScript files too. -->
+          <includes>
+            <include>**/*.js</include>
+            <include>**/*.css</include>
+          </includes>
         </configuration>
       </plugin>
       <plugin>
