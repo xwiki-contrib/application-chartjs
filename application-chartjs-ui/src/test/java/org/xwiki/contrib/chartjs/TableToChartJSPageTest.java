@@ -19,25 +19,33 @@
  */
 package org.xwiki.contrib.chartjs;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.json.JSONObject;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.xwiki.model.reference.DocumentReference;
+import org.xwiki.rendering.RenderingScriptServiceComponentList;
+import org.xwiki.rendering.configuration.ExtendedRenderingConfiguration;
 import org.xwiki.rendering.syntax.Syntax;
 import org.xwiki.rendering.wikimacro.internal.WikiMacroFactoryComponentClass;
 import org.xwiki.test.page.HTML50ComponentList;
 import org.xwiki.test.page.PageTest;
+import org.xwiki.test.junit5.mockito.MockComponent;
 import org.xwiki.test.page.XWikiSyntax21ComponentList;
 
 import com.xpn.xwiki.doc.XWikiDocument;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.xwiki.test.page.WikiMacroSetup.loadWikiMacro;
 
 /**
@@ -45,12 +53,16 @@ import static org.xwiki.test.page.WikiMacroSetup.loadWikiMacro;
  *
  * @version $Id$
  */
+@RenderingScriptServiceComponentList
 @XWikiSyntax21ComponentList
 @HTML50ComponentList
 @WikiMacroFactoryComponentClass
 class TableToChartJSPageTest extends PageTest
 {
     private static final List<String> SPACE = List.of("XWiki", "ChartJS");
+
+    @MockComponent
+    private ExtendedRenderingConfiguration extendedRenderingConfiguration;
 
     @BeforeEach
     void setUp() throws Exception
@@ -80,6 +92,35 @@ class TableToChartJSPageTest extends PageTest
         assertEquals(expected, source.get("dataSetLabel"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "type", "options", "width", "height", "cssClass", "title", "id", "table" })
+    void parameterValuePassedVerbatim(String parameter) throws Exception
+    {
+        // The options parameter is passed to the chartjs macro between single quotes, the others between double
+        // quotes.
+        String quote = "options".equals(parameter) ? "'" : "\"";
+        String value = "a" + quote + "}}{{/chartjs}}**b**{{chartjs type=" + quote + "c";
+
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("type", "bar");
+        parameters.put("table", "t");
+        parameters.put(parameter, value);
+
+        Document document = renderHTMLPage(createPage(toMacroCall(parameters)));
+
+        assertTrue(document.select("strong").isEmpty(), document.html());
+        assertEquals(1, document.select("canvas").size(), document.html());
+        assertEquals(value, getRenderedValue(document, parameter));
+    }
+
+    private String toMacroCall(Map<String, String> parameters)
+    {
+        StringBuilder content = new StringBuilder("{{tableToChartJS");
+        parameters.forEach((name, value) -> content.append(' ').append(name).append("=\"")
+            .append(value.replaceAll("([~\"])", "~$1")).append('"'));
+        return content.append("/}}").toString();
+    }
+
     private XWikiDocument createPage(String content) throws Exception
     {
         XWikiDocument document =
@@ -88,5 +129,25 @@ class TableToChartJSPageTest extends PageTest
         document.setContent(content);
         this.xwiki.saveDocument(document, this.context);
         return document;
+    }
+
+    private String getRenderedValue(Document document, String parameter)
+    {
+        Element canvas = document.selectFirst("canvas");
+        switch (parameter) {
+            case "type":
+                return canvas.attr("data-type");
+            case "options":
+                return canvas.attr("data-options");
+            case "cssClass":
+                return document.selectFirst(".chart-container").attr("class")
+                    .substring("chart-container ".length());
+            case "title":
+                return canvas.attr("aria-label");
+            case "table":
+                return new JSONObject(canvas.attr("data-source")).getString("table");
+            default:
+                return canvas.attr(parameter);
+        }
     }
 }

@@ -380,7 +380,15 @@ $body
       <code>{{velocity}}
 #set ($multipleDataSets = $xcontext.macro.params.multipleDataSets == 'true')
 #set ($dataSetLabel = $numbertool.toNumber('integer', $xcontext.macro.params.dataSetLabel))
-{{chartjs type="$!xcontext.macro.params.type" options='$!xcontext.macro.params.options' width="$!xcontext.macro.params.width" height="$!xcontext.macro.params.height" cssClass="$!xcontext.macro.params.cssClass" title="$!xcontext.macro.params.title" id="$!xcontext.macro.params.id"}}
+#set ($escapedType = $services.rendering.escape("$!xcontext.macro.params.type", 'xwiki/2.1'))
+#set ($escapedOptions = $services.rendering.escape("$!xcontext.macro.params.options", 'xwiki/2.1'))
+#set ($escapedWidth = $services.rendering.escape("$!xcontext.macro.params.width", 'xwiki/2.1'))
+#set ($escapedHeight = $services.rendering.escape("$!xcontext.macro.params.height", 'xwiki/2.1'))
+#set ($escapedCssClass = $services.rendering.escape("$!xcontext.macro.params.cssClass", 'xwiki/2.1'))
+#set ($escapedTitle = $services.rendering.escape("$!xcontext.macro.params.title", 'xwiki/2.1'))
+#set ($escapedId = $services.rendering.escape("$!xcontext.macro.params.id", 'xwiki/2.1'))
+{{chartjs type="$!escapedType" options='$!escapedOptions' width="$!escapedWidth" height="$!escapedHeight"
+  cssClass="$!escapedCssClass" title="$!escapedTitle" id="$!escapedId"}}
 $jsontool.serialize({
   'table': $xcontext.macro.params.table,
   'multipleDataSets': $multipleDataSets,
